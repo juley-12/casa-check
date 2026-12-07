@@ -1,10 +1,14 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
-  background: #F3F8FE;
+  background: #EBF3FE;
   color: #141B41;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  padding-top: 64px;
+  font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  padding-top: 68px;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .nav-logo, .sec-title, .hero-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 #root { min-height: 100vh; }

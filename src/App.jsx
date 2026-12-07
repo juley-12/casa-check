@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 /* ═══════════════════════════════════════
@@ -207,11 +207,12 @@ function LogoSVG({ size = 36 }) {
 function Navbar({ onContact, onRegistro }) {
   const scrolled = useScrolled()
   const [dropOpen, setDropOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
     <nav className={`navbar${scrolled ? ' scrolled' : ''}`}>
       <div className="nav-inner">
-        <a href="#inicio" className="nav-logo"><LogoSVG />Casa <span>Check</span> Iquitos</a>
+        <a href="#inicio" className="nav-logo" onClick={() => setMobileOpen(false)}><LogoSVG />Casa <span>Check</span> Iquitos</a>
         <div className="nav-links">
           <a href="#inicio" className="nav-link">Inicio</a>
           <div className="nav-dropdown" onMouseEnter={() => setDropOpen(true)} onMouseLeave={() => setDropOpen(false)}>
@@ -234,9 +235,34 @@ function Navbar({ onContact, onRegistro }) {
           <a href="#municipalidades" className="nav-link">Municipalidades</a>
           <a href="#seguimiento" className="nav-link">Seguimiento</a>
           <button type="button" className="nav-link" onClick={onRegistro}>Registro</button>
-          <button className="btn-contact" onClick={onContact}>📞 Contacto</button>
+          <button type="button" className="btn-contact" onClick={onContact}>📞 Contacto</button>
         </div>
+
+        <button
+          type="button"
+          className="nav-burger"
+          aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen(o => !o)}
+        >
+          {mobileOpen ? '✕' : '☰'}
+        </button>
       </div>
+
+      {mobileOpen && (
+        <div className="mobile-drawer">
+          <a href="#inicio" className="mobile-nav-item" onClick={() => setMobileOpen(false)}>🏠 Inicio</a>
+          <a href="#servicios-basicos" className="mobile-nav-item" onClick={() => setMobileOpen(false)}>💧 Servicios Básicos</a>
+          <a href="#titulo-propiedad" className="mobile-nav-item" onClick={() => setMobileOpen(false)}>📋 Título de Propiedad</a>
+          <a href="#municipalidades" className="mobile-nav-item" onClick={() => setMobileOpen(false)}>🏛️ Municipalidades</a>
+          <a href="#seguimiento" className="mobile-nav-item" onClick={() => setMobileOpen(false)}>🔍 Seguimiento</a>
+          <a href="#faq" className="mobile-nav-item" onClick={() => setMobileOpen(false)}>❓ Preguntas Frecuentes</a>
+          <div className="mobile-drawer-actions">
+            <button type="button" className="nav-link mobile-reg-btn" onClick={() => { setMobileOpen(false); onRegistro() }}>📝 Registro</button>
+            <button type="button" className="btn-contact" onClick={() => { setMobileOpen(false); onContact() }}>📞 Contacto</button>
+          </div>
+        </div>
+      )}
     </nav>
   )
 }
@@ -248,7 +274,7 @@ function Hero() {
   const [q, setQ] = useState('')
 
   return (
-    <section id="inicio" className="hero-section" style={{ paddingTop: '0', paddingBottom: '0' }}>
+    <section id="inicio" className="hero-section">
       <div className="container">
         <div className="hero-grid">
           <div>
@@ -258,7 +284,7 @@ function Hero() {
               trámites de{' '}
               <span className="gradient-warm">casa y servicios</span>
             </h1>
-            <p style={{ fontSize: '17px', lineHeight: '1.65', color: '#334155', marginBottom: '28px', maxWidth: '520px' }}>
+            <p className="hero-subtitle">
               Información clara y práctica para vecinos de Iquitos sobre <strong>título de propiedad</strong>, <strong>agua</strong>, <strong>luz</strong>, <strong>desagüe</strong> y más. Sin intermediarios, sin confusiones.
             </p>
             <div className="search-box">
@@ -270,11 +296,18 @@ function Hero() {
                 onChange={e => setQ(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && doSearch(q)}
               />
-              <button onClick={() => doSearch(q)}>Buscar</button>
+              <button type="button" onClick={() => doSearch(q)}>Buscar</button>
             </div>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <img src="/hero-casa.jpg" alt="Casa Check Iquitos" style={{ width: '100%', maxWidth: '540px', borderRadius: '200px 28px 28px 28px', border: '5px solid rgba(255,255,255,.92)', boxShadow: '0 20px 50px rgba(20,27,65,.12)', display: 'block', objectFit: 'cover' }} />
+
+          <div className="hero-media-wrap">
+            <div className="hero-media-card">
+              <img src="/iquitos-hero.jpg" alt="Malecón Tarapacá y letras emblemáticas de Iquitos, Loreto" />
+              <div className="hero-photo-badge">
+                <span>📍</span>
+                <span>Malecón Tarapacá · Iquitos, Loreto</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -304,7 +337,7 @@ function Categories() {
     },
   ]
   return (
-    <section className="section-pad fi" style={{ background: 'linear-gradient(180deg,#EBF5FD 0%,#F8FBFF 100%)', paddingTop: '32px', paddingBottom: '72px' }}>
+    <section className="section-pad fi" style={{ background: 'linear-gradient(180deg,#DCEBFF 0%,#E7DFFF 100%)', paddingTop: '44px', paddingBottom: '72px' }}>
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
           <div className="sec-label" style={{ background: '#FCE7F0', color: '#9F1239' }}>Categorías</div>
@@ -313,7 +346,7 @@ function Categories() {
         </div>
         <div className="cat-grid">
           {cats.map(c => (
-            <a key={c.title} href={c.href} className="cat-card" style={{ background: c.bg }}>
+            <a key={c.title} href={c.href} className="cat-card" style={{ background: 'rgba(255,255,255,.95)', borderTop: `4px solid ${c.ac}` }}>
               <div style={{ marginBottom: '18px' }}>{c.icon}</div>
               <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '.08em', color: c.ac, marginBottom: '8px' }}>{c.tag}</div>
               <h3 style={{ fontSize: '21px', fontWeight: '800', color: '#141B41', marginBottom: '10px' }}>{c.title}</h3>
@@ -338,59 +371,60 @@ function Categories() {
 function ServiciosBasicos() {
   const svcs = [
     {
-      tag: 'EPS Sedaloreto S.A.', tagBg: 'rgba(46,196,182,.12)', tagColor: '#2EC4B6',
+      tag: 'EPS Sedaloreto S.A.', tagBg: 'rgba(13,148,136,.12)', tagColor: '#0F766E',
       logo: '/sedaloreto.png',
       title: 'Agua Potable', desc: 'Conexión formal a la red de agua potable para predios urbanos en Iquitos, Belén, Punchana y San Juan Bautista.',
-      dotColor: '#2EC4B6', border: 'rgba(46,196,182,.3)', btnColor: '#2EC4B6', btnBg: 'rgba(46,196,182,.1)',
+      dotColor: '#2EC4B6', border: 'rgba(13,148,136,.35)',
       reqs: ['DNI del titular o conviviente', 'Constancia de Posesión o Título de Propiedad', 'Plano de ubicación del predio', 'Solicitud de nueva conexión domiciliaria', 'Pago de tarifa de conexión vigente'],
       plazo: '30–45 días hábiles', costo: 'S/. 800 – 1,200',
       links: [
-        { label: '🔗 Página Oficial - EPS Sedaloreto', href: 'https://www.sedaloreto.com.pe/', color: '#2EC4B6', border: 'rgba(46,196,182,.3)' }
+        { label: '🔗 Página Oficial - EPS Sedaloreto', href: 'https://www.sedaloreto.com.pe/', color: '#0F766E', bg: 'rgba(13,148,136,.08)', border: 'rgba(13,148,136,.32)' }
       ]
     },
     {
       tag: 'EPS Sedaloreto S.A.', tagBg: 'rgba(114,9,183,.1)', tagColor: '#7209B7',
       logo: '/sedaloreto.png',
       title: 'Alcantarillado / Desagüe', desc: 'Conexión a la red de alcantarillado sanitario. Incluye inspección técnica previa para verificar cotas y pendientes.',
-      dotColor: '#7209B7', border: 'rgba(114,9,183,.25)', btnColor: '#7209B7', btnBg: 'rgba(114,9,183,.08)',
+      dotColor: '#7209B7', border: 'rgba(114,9,183,.25)',
       reqs: ['DNI del titular o cónyuge', 'Constancia de Posesión o Título de Propiedad', 'Plano de lotización del predio', 'Inspección técnica previa aprobada', 'No contar con conexión clandestina activa'],
       plazo: '45–60 días hábiles', costo: 'S/. 1,000 – 1,500',
       links: [
-        { label: '🔗 Página Oficial - EPS Sedaloreto', href: 'https://www.sedaloreto.com.pe/', color: '#7209B7', border: 'rgba(114,9,183,.25)' }
+        { label: '🔗 Página Oficial - EPS Sedaloreto', href: 'https://www.sedaloreto.com.pe/', color: '#7209B7', bg: 'rgba(114,9,183,.08)', border: 'rgba(114,9,183,.28)' }
       ]
     },
     {
-      tag: 'Electro Oriente S.A.', tagBg: 'rgba(255,190,11,.15)', tagColor: '#FF9F1C',
+      tag: 'Electro Oriente S.A.', tagBg: 'rgba(217,119,6,.12)', tagColor: '#B45309',
       logo: '/electro-oriente.jpg',
       title: 'Energía Eléctrica', desc: 'Conexión formal a la red eléctrica de Electro Oriente. Incluye inspección técnica y contraste de medidor.',
-      dotColor: '#FFBE0B', border: 'rgba(255,190,11,.35)', btnColor: '#FF9F1C', btnBg: 'rgba(255,190,11,.1)',
+      dotColor: '#FFBE0B', border: 'rgba(217,119,6,.32)',
       reqs: ['DNI del titular o conviviente', 'Constancia de Posesión o Título de Propiedad', 'Plano de ubicación o croquis del predio', 'Pago de presupuesto de conexión aprobado', 'Instalación interna certificada (según zona)'],
       plazo: '15–30 días hábiles', costo: 'S/. 500 – 900',
       links: [
-        { label: '🔗 Electro Oriente', href: 'https://www.elor.com.pe/', color: '#FF9F1C', border: 'rgba(255,190,11,.35)' },
-        { label: '🔗 OSINERGMIN', href: 'https://www.gob.pe/osinergmin', color: '#FF3366', border: 'rgba(255,51,102,.25)' }
+        { label: '🔗 Electro Oriente', href: 'https://www.elor.com.pe/', color: '#B45309', bg: 'rgba(217,119,6,.09)', border: 'rgba(217,119,6,.35)' },
+        { label: '🔗 OSINERGMIN', href: 'https://www.gob.pe/osinergmin', color: '#E11D48', bg: 'rgba(225,29,72,.08)', border: 'rgba(225,29,72,.28)' }
       ]
     },
   ]
   return (
-    <section id="servicios-basicos" className="section-pad fi" style={{ background: 'white' }}>
+    <section id="servicios-basicos" className="section-pad fi" style={{ background: 'linear-gradient(135deg,#CCF2EB 0%,#D9ECFF 52%,#E8DEFF 100%)' }}>
       <div className="container">
-        <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <div className="sec-label" style={{ background: '#E0F2FE', color: '#0284C7' }}>Servicios del hogar</div>
+        <div style={{ textAlign: 'center', marginBottom: '52px' }}>
+          <div className="sec-label" style={{ background: 'rgba(255,255,255,.8)', color: '#0369A1', border: '1px solid rgba(2,132,199,.18)' }}>Servicios del hogar</div>
           <h2 className="sec-title">Servicios Básicos en Iquitos</h2>
           <p className="sec-desc" style={{ margin: '0 auto' }}>Todo lo que necesitas saber para conectar formalmente tu predio a los servicios esenciales. Requisitos, plazos y costos de referencia.</p>
         </div>
         <div className="svc-grid">
           {svcs.map(s => (
-            <div key={s.title} className="service-card">
+            <div key={s.title} className="service-card" style={{ borderTop: `4px solid ${s.tagColor}` }}>
+              <div className="svc-tag" style={{ background: s.tagBg, color: s.tagColor }}>{s.tag}</div>
               {s.logo && (
-                <div style={{ height: '140px', display: 'flex', alignItems: 'center', marginBottom: '18px' }}>
-                  <img src={s.logo} alt={s.tag} style={{ maxHeight: '100%', maxWidth: '100%', width: 'auto', height: 'auto', objectFit: 'contain', display: 'block' }} />
+                <div className="svc-logo-box">
+                  <img src={s.logo} alt={s.tag} />
                 </div>
               )}
-              <h3 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '8px' }}>{s.title}</h3>
-              <p style={{ fontSize: '13px', color: '#6B7280', marginBottom: '20px', lineHeight: '1.6' }}>{s.desc}</p>
-              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '.06em', color: '#9CA3AF', marginBottom: '10px' }}>Requisitos</div>
+              <h3 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '8px', color: '#141B41' }}>{s.title}</h3>
+              <p style={{ fontSize: '13.5px', color: '#475569', marginBottom: '18px', lineHeight: '1.6' }}>{s.desc}</p>
+              <div style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '.06em', color: '#94A3B8', marginBottom: '8px' }}>Requisitos</div>
               <div className="req-list">
                 {s.reqs.map((r, i) => (
                   <div key={i} className="req-item">
@@ -399,12 +433,14 @@ function ServiciosBasicos() {
                   </div>
                 ))}
               </div>
-              <div className="info-badge" style={{ background: 'rgba(46,196,182,.08)' }}>⏱️ <span>Plazo: <strong>{s.plazo}</strong></span></div>
-              <div className="info-badge" style={{ background: 'rgba(255,190,11,.08)' }}>💰 <span>Referencial: <strong>{s.costo}</strong></span></div>
-              <div className="link-row">
-                {s.links.map(l => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="link-off" style={{ background: l.border.replace('.25', '.08').replace('.35', '.1'), color: l.color, border: `1.5px solid ${l.border}` }}>{l.label}</a>
-                ))}
+              <div className="svc-footer">
+                <div className="info-badge" style={{ background: 'rgba(46,196,182,.09)' }}>⏱️ <span>Plazo: <strong>{s.plazo}</strong></span></div>
+                <div className="info-badge" style={{ background: 'rgba(255,190,11,.10)' }}>💰 <span>Referencial: <strong>{s.costo}</strong></span></div>
+                <div className="link-row">
+                  {s.links.map(l => (
+                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="link-off" style={{ background: l.bg, color: l.color, border: `1.5px solid ${l.border}` }}>{l.label}</a>
+                  ))}
+                </div>
               </div>
             </div>
           ))}
@@ -420,8 +456,8 @@ function ServiciosBasicos() {
 function FlipCard({ data }) {
   const [flipped, setFlipped] = useState(false)
   const { num, fg, fc, title, lc, details, tip, tb, tc } = data
-  const hintColor = fc === '#141B41' ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.5)'
-  const numColor = fc === '#141B41' ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.3)'
+  const hintColor = fc === '#141B41' ? 'rgba(20,27,65,.72)' : 'rgba(255,255,255,.85)'
+  const numColor = fc === '#141B41' ? '#141B41' : '#FFFFFF'
   return (
     <div className={`flip-card${flipped ? ' flipped' : ''}`} onClick={() => setFlipped(f => !f)}>
       <div className="flip-inner">
@@ -443,14 +479,14 @@ function FlipCard({ data }) {
 
 function PasosPropiedad() {
   return (
-    <section id="titulo-propiedad" className="section-pad" style={{ background: 'linear-gradient(180deg, #EDF6FD 0%, #FDF2F6 100%)', overflow: 'hidden', position: 'relative' }}>
-      <div style={{ position: 'absolute', top: '-80px', right: '-80px', width: '300px', height: '300px', background: 'radial-gradient(circle,rgba(225,29,72,.08),transparent 70%)', borderRadius: '50%' }} />
-      <div style={{ position: 'absolute', bottom: '-60px', left: '-60px', width: '250px', height: '250px', background: 'radial-gradient(circle,rgba(14,165,233,.10),transparent 70%)', borderRadius: '50%' }} />
+    <section id="titulo-propiedad" className="section-pad" style={{ background: 'linear-gradient(135deg, #1A1744 0%, #3A1042 55%, #192A56 100%)', overflow: 'hidden', position: 'relative' }}>
+      <div style={{ position: 'absolute', top: '-90px', right: '-80px', width: '360px', height: '360px', background: 'radial-gradient(circle,rgba(244,63,94,.22),transparent 70%)', borderRadius: '50%' }} />
+      <div style={{ position: 'absolute', bottom: '-70px', left: '-70px', width: '320px', height: '320px', background: 'radial-gradient(circle,rgba(46,196,182,.20),transparent 70%)', borderRadius: '50%' }} />
       <div className="container fi" style={{ position: 'relative', zIndex: 1 }}>
         <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <div className="sec-label" style={{ background: '#FCE7F0', color: '#9F1239' }}>🚀 Guía Práctica</div>
-          <h2 className="sec-title" style={{ color: '#141B41' }}>5 Pasos para obtener tu<br /><span className="gradient-text">Título de Propiedad</span></h2>
-          <p className="sec-desc" style={{ margin: '0 auto' }}>
+          <div className="sec-label" style={{ background: 'rgba(255,255,255,.14)', color: '#FDE68A', border: '1px solid rgba(255,255,255,.2)' }}>🚀 Guía Práctica</div>
+          <h2 className="sec-title" style={{ color: 'white' }}>5 Pasos para obtener tu<br /><span className="gradient-warm-light">Título de Propiedad</span></h2>
+          <p className="sec-desc" style={{ margin: '0 auto', color: 'rgba(255,255,255,.78)' }}>
             Pasa el cursor o toca cada tarjeta para ver los detalles prácticos y recomendaciones específicas para Iquitos.
           </p>
         </div>
@@ -495,10 +531,10 @@ function Municipalidades() {
   const cur = MUNI_DATA[active]
 
   return (
-    <section id="municipalidades" className="section-pad fi" style={{ background: 'white' }}>
+    <section id="municipalidades" className="section-pad fi" style={{ background: 'linear-gradient(135deg,#FDE2EE 0%,#E7EBFF 55%,#D9F1FF 100%)' }}>
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-          <div className="sec-label" style={{ background: '#FCE7F0', color: '#9F1239' }}>📍 Gobiernos Locales</div>
+          <div className="sec-label" style={{ background: 'rgba(255,255,255,.85)', color: '#9F1239', border: '1px solid rgba(159,18,57,.16)' }}>📍 Gobiernos Locales</div>
           <h2 className="sec-title">Municipalidades de Iquitos</h2>
           <p className="sec-desc" style={{ margin: '0 auto' }}>Compara los mismos 3 trámites en los 4 distritos. Requisitos, plazos orientativos y costos según TUPA vigente.</p>
         </div>
@@ -527,9 +563,14 @@ function Seguimiento() {
   const [code, setCode] = useState('')
   const [result, setResult] = useState(null)
   const [progW, setProgW] = useState(0)
+  const [formErr, setFormErr] = useState('')
 
   function consultar() {
-    if (!entity || !type || !code.trim()) { alert('Por favor completa todos los campos.'); return }
+    if (!entity || !type || !code.trim()) {
+      setFormErr('Por favor selecciona la entidad, el tipo de trámite e ingresa tu código de expediente.')
+      return
+    }
+    setFormErr('')
     const cod = code.trim().toUpperCase()
     const data = SAMPLE_EXPS[cod] || { stage: Math.floor(Math.random() * 4), note: `Estado orientativo basado en tiempos promedio. Para información exacta, consulta directamente con ${entity}.` }
     const pct = Math.round((data.stage / (STAGES.length - 1)) * 100)
@@ -539,12 +580,12 @@ function Seguimiento() {
   }
 
   return (
-    <section id="seguimiento" className="section-pad fi" style={{ background: 'linear-gradient(180deg,#F3F8FE 0%,#EDF6FD 100%)' }}>
+    <section id="seguimiento" className="section-pad fi" style={{ background: 'linear-gradient(135deg,#0D2D44 0%,#145369 55%,#1E295B 100%)' }}>
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-          <div className="sec-label" style={{ background: '#FCE7F0', color: '#9F1239' }}>Estado orientativo</div>
-          <h2 className="sec-title">Seguimiento de Trámite</h2>
-          <p className="sec-desc" style={{ margin: '0 auto' }}>Ingresa tu entidad, tipo de trámite y código de expediente para ver el estado orientativo del proceso.</p>
+          <div className="sec-label" style={{ background: 'rgba(255,255,255,.15)', color: '#5EEAD4', border: '1px solid rgba(94,234,212,.3)' }}>Estado orientativo</div>
+          <h2 className="sec-title" style={{ color: 'white' }}>Seguimiento de Trámite</h2>
+          <p className="sec-desc" style={{ margin: '0 auto', color: 'rgba(255,255,255,.80)' }}>Ingresa tu entidad, tipo de trámite y código de expediente para ver el estado orientativo del proceso.</p>
         </div>
         <div className="track-form">
           <div className="track-fields">
@@ -566,8 +607,9 @@ function Seguimiento() {
               <label className="f-label">Código de Expediente</label>
               <input className="f-ctrl" value={code} onChange={e => setCode(e.target.value)} placeholder="Ej: EXP-2024-001234" style={{ textTransform: 'uppercase' }} />
             </div>
-            <button className="btn-primary" onClick={consultar}>🔍 Consultar</button>
+            <button type="button" className="btn-primary" onClick={consultar}>🔍 Consultar</button>
           </div>
+          {formErr && <div className="track-error-banner">⚠️ {formErr}</div>}
 
           {result && (
             <div className="track-result">
@@ -615,7 +657,7 @@ function ViviendaRepartida() {
     { icon: '⚠️', color: '#FF3366', title: 'Riesgo sin formalizar', desc: 'Sin documentos formales, cualquier copropietario puede vender sin el consentimiento de los demás, generando conflictos irreversibles.' },
   ]
   return (
-    <section id="vivienda-repartida" className="section-pad fi" style={{ background: 'linear-gradient(135deg,#FFFFFF 0%,#FDF2F6 100%)' }}>
+    <section id="vivienda-repartida" className="section-pad fi" style={{ background: 'linear-gradient(135deg,#FFE8C8 0%,#FFDDE8 55%,#EDE4FF 100%)' }}>
       <div className="container">
         <div className="viv-grid">
           <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -678,10 +720,10 @@ function Consecuencias() {
     { icon: '👨‍👩‍👧', color: '#7209B7', title: 'Conflictos familiares y pérdida patrimonial', desc: 'La falta de formalización en la división de propiedades entre herederos o familiares es la principal causa de juicios civiles prolongados y costosos, que pueden terminar en remate judicial y pérdida del bien para todos los involucrados.' },
   ]
   return (
-    <section id="consecuencias" className="section-pad fi" style={{ background: 'linear-gradient(180deg,#EDF6FD 0%,#F8FBFF 100%)' }}>
+    <section id="consecuencias" className="section-pad fi" style={{ background: 'linear-gradient(135deg,#FFD8E2 0%,#FFE8D9 100%)' }}>
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <div className="sec-label" style={{ background: '#FCE7F0', color: '#E11D48' }}>Riesgos</div>
+          <div className="sec-label" style={{ background: 'rgba(255,255,255,.85)', color: '#E11D48', border: '1px solid rgba(225,29,72,.2)' }}>Riesgos</div>
           <h2 className="sec-title">Consecuencias de no estar informados</h2>
           <p className="sec-desc" style={{ margin: '0 auto' }}>La desinformación puede costar muy caro: desde perder el patrimonio hasta poner en peligro la salud y seguridad de tu familia.</p>
         </div>
@@ -712,10 +754,10 @@ function Derechos() {
     { icon: '🛡️', color: '#FF3366', title: 'Derecho a reclamo ante organismos supervisores', desc: 'Si una entidad te niega un trámite injustificadamente o incumple plazos, puedes reclamar ante SUNASS (agua), OSINERGMIN (electricidad), INDECOPI (protección al consumidor) o la Defensoría del Pueblo de Loreto.' },
   ]
   return (
-    <section id="derechos" className="section-pad fi" style={{ background: 'white' }}>
+    <section id="derechos" className="section-pad fi" style={{ background: 'linear-gradient(135deg,#CCF7E3 0%,#D6F0FC 55%,#E2E6FF 100%)' }}>
       <div className="container">
         <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <div className="sec-label" style={{ background: '#E0F2FE', color: '#0284C7' }}>Tus derechos</div>
+          <div className="sec-label" style={{ background: 'rgba(255,255,255,.85)', color: '#0369A1', border: '1px solid rgba(2,132,199,.2)' }}>Tus derechos</div>
           <h2 className="sec-title">Derechos de las familias<br />sin servicios ni título</h2>
           <p className="sec-desc" style={{ margin: '0 auto' }}>No tener título de propiedad no significa no tener derechos. La ley peruana reconoce varios derechos fundamentales para familias en proceso de formalización.</p>
         </div>
@@ -740,12 +782,12 @@ function Derechos() {
 ═══════════════════════════════════════ */
 function MitosYVerdades() {
   return (
-    <section id="mitos" className="section-pad fi" style={{ background: '#1D132B', color: 'white' }}>
+    <section id="mitos" className="section-pad fi" style={{ background: 'linear-gradient(135deg, #24103B 0%, #3F1046 52%, #19214A 100%)', color: 'white' }}>
       <div className="container">
-        <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <div className="sec-label" style={{ background: 'rgba(255,51,102,.2)', color: '#FF3366' }}>Aclaraciones</div>
+        <div style={{ textAlign: 'center', marginBottom: '52px' }}>
+          <div className="sec-label" style={{ background: 'rgba(255,255,255,.15)', color: '#FDA4AF', border: '1px solid rgba(253,164,175,.35)' }}>Aclaraciones clave</div>
           <h2 className="sec-title" style={{ color: 'white' }}>Mitos y Verdades</h2>
-          <p style={{ fontSize: '17px', color: 'rgba(255,255,255,.65)', margin: '0 auto', maxWidth: '620px', lineHeight: '1.65' }}>
+          <p style={{ fontSize: '17px', color: 'rgba(255,255,255,.82)', margin: '0 auto', maxWidth: '640px', lineHeight: '1.65' }}>
             Mitos frecuentes entre vecinos de Iquitos sobre servicios básicos y formalización de propiedades, contrastados con la realidad normativa.
           </p>
         </div>
@@ -753,12 +795,12 @@ function MitosYVerdades() {
           {MYTHS.map((item, i) => (
             <div key={i} className="myth-pair">
               <div className="info-card myth-card">
-                <div className="myth-label" style={{ color: '#FF3366' }}>❌ Mito</div>
-                <div className="myth-text" style={{ color: 'white' }}>{item.m}</div>
+                <div className="myth-badge myth-badge-bad">❌ Mito</div>
+                <div className="myth-text">{item.m}</div>
               </div>
               <div className="info-card truth-card">
-                <div className="myth-label" style={{ color: '#2EC4B6' }}>✅ Verdad</div>
-                <div className="truth-text" style={{ color: 'rgba(255,255,255,.85)' }}>{item.t}</div>
+                <div className="myth-badge myth-badge-good">✅ Verdad</div>
+                <div className="truth-text">{item.t}</div>
               </div>
             </div>
           ))}
@@ -825,7 +867,7 @@ function RegistroModal({ onClose }) {
         </div>
       ) : (
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', marginBottom: '18px' }}>
+          <div className="reg-form-grid">
             <div className="form-group">
               <label className="f-label">Nombre completo *</label>
               <input className={`f-ctrl${errors.nombre ? ' f-error' : ''}`} value={form.nombre}
@@ -914,10 +956,10 @@ function AccordionItem({ q, a, isOpen, onToggle }) {
 function FAQ() {
   const [open, setOpen] = useState(null)
   return (
-    <section id="faq" className="section-pad fi" style={{ background: 'linear-gradient(180deg,#F3F8FE 0%,#FDF2F6 100%)' }}>
+    <section id="faq" className="section-pad fi" style={{ background: 'linear-gradient(135deg,#DFE6FF 0%,#F3DDF5 100%)' }}>
       <div className="container" style={{ maxWidth: '860px' }}>
         <div style={{ textAlign: 'center', marginBottom: '56px' }}>
-          <div className="sec-label" style={{ background: '#FCE7F0', color: '#9F1239' }}>Ayuda</div>
+          <div className="sec-label" style={{ background: 'rgba(255,255,255,.85)', color: '#9F1239', border: '1px solid rgba(159,18,57,.18)' }}>Ayuda</div>
           <h2 className="sec-title">Preguntas Frecuentes</h2>
           <p className="sec-desc" style={{ margin: '0 auto' }}>Respuestas claras a las dudas más comunes de los vecinos de Iquitos sobre trámites de vivienda y servicios básicos.</p>
         </div>
@@ -976,6 +1018,10 @@ function Footer({ onContact, onRegistro }) {
         <div className="f-div" />
         <div className="f-bottom">
           <div className="f-copy">© 2026 Casa Check Iquitos · Iquitos, Loreto, Perú · Información de carácter orientativo</div>
+          <div className="f-creators">
+            <span>💻 Creado por</span>
+            <strong>+chicastec :Fatima Galarreta , Jarit Olortegui</strong>
+          </div>
           <div className="f-links-row">
             <a href="https://www.gob.pe" target="_blank" rel="noreferrer" className="f-ext">Gob.pe</a>
             <a href="https://www.sunarp.gob.pe" target="_blank" rel="noreferrer" className="f-ext">SUNARP</a>
@@ -1029,21 +1075,23 @@ function Modal({ onClose }) {
           <p style={{ fontSize: '14px', color: '#6B7280', marginTop: '4px' }}>Entidades de trámites en Iquitos, Loreto – 2026</p>
         </div>
       </div>
-      <table className="hours-tbl">
-        <thead>
-          <tr><th>Entidad</th><th>Días</th><th>Horario</th><th>Dirección ref.</th></tr>
-        </thead>
-        <tbody>
-          {HOURS.map(h => (
-            <tr key={h.name}>
-              <td style={{ fontWeight: '700' }}>{h.name}</td>
-              <td>{h.days}</td>
-              <td><span style={{ background: `${h.hc}18`, color: h.hc, padding: '3px 10px', borderRadius: '6px', fontWeight: '700', fontSize: '13px' }}>{h.hours}</span></td>
-              <td style={{ fontSize: '13px', color: '#6B7280' }}>{h.addr}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table className="hours-tbl">
+          <thead>
+            <tr><th>Entidad</th><th>Días</th><th>Horario</th><th>Dirección ref.</th></tr>
+          </thead>
+          <tbody>
+            {HOURS.map(h => (
+              <tr key={h.name}>
+                <td data-label="Entidad" style={{ fontWeight: '700' }}>{h.name}</td>
+                <td data-label="Días">{h.days}</td>
+                <td data-label="Horario"><span style={{ background: `${h.hc}18`, color: h.hc, padding: '3px 10px', borderRadius: '6px', fontWeight: '700', fontSize: '13px' }}>{h.hours}</span></td>
+                <td data-label="Dirección ref." style={{ fontSize: '13px', color: '#6B7280' }}>{h.addr}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="modal-tip">
         <span>💡</span>
         <span><strong>Recomendación:</strong> Verifica los horarios directamente con cada entidad antes de asistir, ya que pueden cambiar por feriados o disposiciones internas. También puedes consultar por WhatsApp oficial o en los portales Gob.pe de cada institución.</span>
@@ -1065,7 +1113,7 @@ export default function App() {
   useEffect(() => {
     const obs = new IntersectionObserver(
       entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis') }),
-      { threshold: 0.08 }
+      { threshold: 0.02, rootMargin: '120px 0px' }
     )
     document.querySelectorAll('.fi').forEach(el => obs.observe(el))
     return () => obs.disconnect()
